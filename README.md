@@ -28,7 +28,11 @@ nb plugin install nonebot-plugin-who-at-me
 记得配置SUPERUSERS
 ```shell
 reminder_expire_time 合并转发消息记录的超时时间, 单位为天
+who_at_me_strict=false
 ```
+
+将 `who_at_me_strict` 设为 `true` 后，只有单独发送“谁艾特我”“谁@我了？”“谁圈了我”“谁 AT 我”等查询才会触发。“刚才谁艾特我了”这样的聊天内容会被忽略。默认关闭，保留原有匹配方式。
+
 # 使用
 <div align="center">
 
