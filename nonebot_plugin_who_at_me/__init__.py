@@ -42,16 +42,16 @@ async def create_record(bot: Bot, event: GroupMessageEvent, target_id):
         message.append(MessageSegment.reply(event.reply.message_id))
     for segment in event.message:
         if segment.type == "at":
-            card = get_member_name(
-                await bot.get_group_member_info(
-                    group_id=event.group_id, user_id=int(target_id)
+            qq = segment.data.get("qq")
+            if qq == "all":
+                message.append("@全体成员")
+            elif qq is not None:
+                card = get_member_name(
+                    await bot.get_group_member_info(
+                        group_id=event.group_id, user_id=int(qq)
+                    )
                 )
-            )
-            message.append(
-                f"@{MessageSegment.text(card)}"
-                if segment.data["qq"] != "all"
-                else "@全体成员"
-            )
+                message.append(f"@{MessageSegment.text(card)}")
             continue
         message.append(segment)
 
@@ -69,7 +69,9 @@ async def create_record(bot: Bot, event: GroupMessageEvent, target_id):
 @monitor.handle()
 async def _(bot: Bot, event: GroupMessageEvent, message=EventMessage()):
     if event.reply:
-        reply_qq = {segment.data["qq"] for segment in event.original_message["at"]}
+        reply_qq = await extract_member_at(
+            event.group_id, message=event.original_message, bot=bot
+        )
         for target_id in reply_qq:
             await create_record(bot=bot, event=event, target_id=target_id)
         return
