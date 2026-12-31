@@ -1,4 +1,6 @@
 import asyncio
+import importlib
+import re
 import sys
 import types
 import unittest
@@ -40,7 +42,7 @@ def _install_stubs():
 
     nb_plugin.on_command = lambda *a, **kw: _DummyMatcher()
     nb_plugin.on_message = lambda *a, **kw: _DummyMatcher()
-    nb_plugin.on_regex = lambda *a, **kw: _DummyMatcher()
+    nb_plugin.on_regex = MagicMock(side_effect=lambda *a, **kw: _DummyMatcher())
     nb_plugin.PluginMetadata = lambda **kw: kw
 
     nb_exc = types.ModuleType("nonebot.exception")
@@ -176,6 +178,25 @@ def _install_stubs():
 
 Message, MessageSegment, _Model = _install_stubs()
 import nonebot_plugin_who_at_me as plugin  # noqa: E402
+
+
+class TestQueryPattern(unittest.TestCase):
+    def test_default_allows_embedded_queries(self):
+        pattern = plugin.on_regex.call_args.args[0]
+        self.assertRegex("刚才谁艾特我了", pattern)
+
+    def test_strict_query_only_matches_standalone_commands(self):
+        config = plugin.get_driver().config
+        self.addCleanup(importlib.reload, plugin)
+        with unittest.mock.patch.object(
+            config.dict, "return_value", {"who_at_me_strict": True}
+        ):
+            importlib.reload(plugin)
+            pattern = re.compile(plugin.on_regex.call_args.args[0])
+            for command in ("谁艾特我", "谁@我了？", "谁圈了我", "谁 At 我?"):
+                self.assertRegex(command, pattern)
+            for text in ("刚才谁艾特我了", "谁艾特我就通知我", "谁说要艾特我"):
+                self.assertNotRegex(text, pattern)
 
 
 class TestAtAllHandling(unittest.TestCase):

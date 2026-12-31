@@ -88,7 +88,11 @@ async def _(bot: Bot, event: GroupMessageEvent, message=EventMessage()):
         return
 
 
-who_at_me = on_regex(r"谁.*(@|艾特|圈|[aA][tT])+.?我")
+who_at_me = on_regex(
+    r"^\s*谁\s*(?:@|艾特|圈|[aA][tT])\s*(?:了我|我了?)\s*[?？]?\s*$"
+    if plugin_config.who_at_me_strict
+    else r"谁.*(@|艾特|圈|[aA][tT])+.?我"
+)
 
 
 @who_at_me.handle()

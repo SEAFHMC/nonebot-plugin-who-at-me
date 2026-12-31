@@ -8,3 +8,4 @@ class Config(BaseModel, extra=Extra.ignore):
     """
 
     reminder_expire_time: Optional[float] = None
+    who_at_me_strict: bool = False
